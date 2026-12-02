@@ -11,4 +11,4 @@ async function bootstrap() {
   console.log('Universida A API iniciada');
   console.log(await app.getUrl());
 }
-bootstrap();
+void bootstrap();
