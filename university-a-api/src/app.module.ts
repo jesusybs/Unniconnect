@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { InternshipsModule } from './internships/internships.module';
 import { StudentsModule } from './students/students.module';
 
 @Module({
@@ -30,6 +31,7 @@ import { StudentsModule } from './students/students.module';
     }),
     // Módulos de dominio de la API de Universidad A
     StudentsModule,
+    InternshipsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
