@@ -1,21 +1,24 @@
-# UniConnect SCZ — Universidad A API
+# UniConnect SCZ
 
-API desarrollada con NestJS, TypeScript, TypeORM y PostgreSQL para la gestión académica de Universidad A dentro del proyecto UniConnect SCZ.
+Ecosistema de integración académica compuesto por las APIs universitarias independientes y el centralizador **UniConnect API**, utilizando el **patrón de diseño Adapter** para unificar esquemas heterogéneos bajo el contrato consolidado [`academic-record.interface.ts`](uniconnect-api/src/universities/interfaces/academic-record.interface.ts).
 
-## Requisitos previos
+## Arquitectura de servicios
 
-- Node.js (v20 o superior)
-- Docker Desktop
+| Servicio | Carpeta | Framework / BD | Puerto | Nomenclatura / Escala |
+| --- | --- | --- | --- | --- |
+| **Universidad A API** | `university-a-api/` | NestJS + TypeORM + PostgreSQL (`5437`) | `3001` | Español (`matricula`, `documento`, `nombres`, `apellidos`, `carrera`, `semestre`, `promedio` `0–100`, `estado`) |
+| **Universidad B API** | `university-b-api/` | Laravel + Eloquent + MySQL (`3309`) | `3002` | Inglés (`student_code`, `identity_number`, `first_name`, `last_name`, `program`, `academic_level`, `gpa` `0–20`, `academic_status` `1/2/3`) |
+| **UniConnect Centralizador** | `uniconnect-api/` | NestJS (Patrón Adapter) | `3003` | Contrato consolidado `AcademicRecord` (escala normalizada `0–100`, estados `ACTIVO` \| `INACTIVO` \| `GRADUADO`) |
 
-## Cómo levantar el proyecto
-
-1. Iniciar la base de datos PostgreSQL con Docker desde la raíz del repositorio:
+## Cómo levantar las bases de datos (Docker)
 
 ```bash
 docker compose up -d
 ```
 
-2. Instalar dependencias e iniciar la API en modo desarrollo:
+## Cómo levantar cada servicio
+
+### 1. Universidad A (`http://localhost:3001/api`)
 
 ```bash
 cd university-a-api
@@ -23,41 +26,43 @@ npm install
 npm run start:dev
 ```
 
-La API queda disponible en `http://localhost:3001/api`.
+### 2. Universidad B (`http://localhost:3002/api`)
 
-## Módulos y endpoints
-
-### Estudiantes (`/api/students`)
-
-- `GET /api/students` — Lista todos los estudiantes.
-- `GET /api/students/active` — Lista los estudiantes con estado `ACTIVO`.
-- `GET /api/students/document/:documento` — Busca estudiantes por documento.
-- `GET /api/students/validate/:matricula` — Verifica si una matrícula existe y está activa.
-- `GET /api/students/:id` — Busca un estudiante por su ID.
-
-### Solicitudes de pasantías (`/api/internships`)
-
-- `POST /api/internships` — Registra una nueva solicitud de pasantía (inicia en estado `PENDIENTE`).
-- `GET /api/internships` — Lista todas las solicitudes registradas.
-- `GET /api/internships/:id` — Busca una solicitud por ID.
-- `GET /api/internships/student/:matricula` — Consulta las solicitudes de un estudiante por matrícula.
-- `PATCH /api/internships/:id/status` — Actualiza el estado de una solicitud `PENDIENTE` a `APROBADA` o `RECHAZADA`.
-
-### Ejemplo de registro (`POST /api/internships`)
-
-```json
-{
-  "matricula": "UA-2026-001",
-  "empresa": "Soluciones Tecnologicas SCZ",
-  "area": "Desarrollo de Software",
-  "horas": 240,
-  "modalidad": "HIBRIDA"
-}
+```bash
+cd university-b-api
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve --port=3002
 ```
+
+### 3. Centralizador UniConnect (`http://localhost:3003/api`)
+
+```bash
+cd uniconnect-api
+npm install
+npm run start:dev
+```
+
+## Endpoints del Centralizador (`uniconnect-api`)
+
+- `GET /api/universities/students` — Consolida todos los estudiantes de Universidad A y Universidad B en formato `AcademicRecord`.
+- `GET /api/universities/students/active` — Consolida los estudiantes activos de todas las universidades.
+- `GET /api/universities/:university/students` — Lista estudiantes de `university-a` o `university-b`.
+- `GET /api/universities/:university/students/active` — Lista estudiantes activos de la universidad indicada.
+- `GET /api/universities/:university/students/document/:document` — Busca por documento en la universidad indicada.
+- `GET /api/universities/:university/students/validate/:code` — Valida una matrícula/código en la universidad indicada.
 
 ## Pruebas
 
 ```bash
-cd university-a-api
-npm test
+# Universidad A
+cd university-a-api && npm test
+
+# Universidad B
+cd university-b-api && php artisan test
+
+# UniConnect Centralizador
+cd uniconnect-api && npm test
 ```
