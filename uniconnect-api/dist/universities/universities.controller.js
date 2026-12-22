@@ -20,12 +20,42 @@ let UniversitiesController = class UniversitiesController {
     constructor(universitiesService) {
         this.universitiesService = universitiesService;
     }
+    getHealth() {
+        return this.universitiesService.getHealth();
+    }
+    findAll(search, universityId, program, status, minAverage, maxAverage) {
+        return this.universitiesService.findAll({
+            search,
+            universityId,
+            program,
+            status,
+            minAverage: minAverage !== undefined && minAverage !== '' ? Number(minAverage) : undefined,
+            maxAverage: maxAverage !== undefined && maxAverage !== '' ? Number(maxAverage) : undefined,
+        });
+    }
     findByDocument(document) {
-        return this.universitiesService
-            .findByDocument(document);
+        return this.universitiesService.findByDocument(document);
     }
 };
 exports.UniversitiesController = UniversitiesController;
+__decorate([
+    (0, common_1.Get)('health'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], UniversitiesController.prototype, "getHealth", null);
+__decorate([
+    (0, common_1.Get)('students'),
+    __param(0, (0, common_1.Query)('search')),
+    __param(1, (0, common_1.Query)('universityId')),
+    __param(2, (0, common_1.Query)('program')),
+    __param(3, (0, common_1.Query)('status')),
+    __param(4, (0, common_1.Query)('minAverage')),
+    __param(5, (0, common_1.Query)('maxAverage')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String, Object, String, String]),
+    __metadata("design:returntype", void 0)
+], UniversitiesController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)('students/:document'),
     __param(0, (0, common_1.Param)('document')),

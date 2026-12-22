@@ -1,11 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { AcademicRecord }
-  from '../interfaces/academic-record.interface';
-
-import { UniversityProvider }
-  from '../interfaces/university-provider.interface';
+import { AcademicRecord } from '../interfaces/academic-record.interface';
+import { UniversityProvider } from '../interfaces/university-provider.interface';
 
 interface UniversityAStudent {
   matricula: string;
@@ -19,23 +16,29 @@ interface UniversityAStudent {
 }
 
 @Injectable()
-export class UniversityAAdapter
-  implements UniversityProvider {
-
+export class UniversityAAdapter implements UniversityProvider {
   readonly universityId = 'UNI-A';
+  readonly universityName = 'Universidad A (NestJS / PostgreSQL)';
 
-  constructor(
-    private readonly config: ConfigService,
-  ) {}
+  constructor(private readonly config: ConfigService) {}
 
-  async findByDocument(
-    document: string,
-  ): Promise<AcademicRecord[]> {
+  async findAll(): Promise<AcademicRecord[]> {
+    const baseUrl = this.config.getOrThrow<string>('UNIVERSITY_A_URL');
 
-    const baseUrl =
-      this.config.getOrThrow<string>(
-        'UNIVERSITY_A_URL',
-      );
+    const response = await fetch(`${baseUrl}/students`, {
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      throw new Error('Error consultando listado de Universidad A');
+    }
+
+    const students = (await response.json()) as UniversityAStudent[];
+    return students.map((student) => this.adapt(student));
+  }
+
+  async findByDocument(document: string): Promise<AcademicRecord[]> {
+    const baseUrl = this.config.getOrThrow<string>('UNIVERSITY_A_URL');
 
     const response = await fetch(
       `${baseUrl}/students/document/${encodeURIComponent(document)}`,
@@ -46,18 +49,11 @@ export class UniversityAAdapter
       throw new Error('Error consultando Universidad A');
     }
 
-    const students =
-      await response.json() as UniversityAStudent[];
-
-    return students.map(
-      student => this.adapt(student),
-    );
+    const students = (await response.json()) as UniversityAStudent[];
+    return students.map((student) => this.adapt(student));
   }
 
-  private adapt(
-    student: UniversityAStudent,
-  ): AcademicRecord {
-
+  private adapt(student: UniversityAStudent): AcademicRecord {
     const statusMap = {
       ACTIVO: 'ACTIVE',
       INACTIVO: 'INACTIVE',

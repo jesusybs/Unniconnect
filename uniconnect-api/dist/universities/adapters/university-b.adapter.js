@@ -15,8 +15,20 @@ const config_1 = require("@nestjs/config");
 let UniversityBAdapter = class UniversityBAdapter {
     config;
     universityId = 'UNI-B';
+    universityName = 'Universidad B (Laravel / MySQL)';
     constructor(config) {
         this.config = config;
+    }
+    async findAll() {
+        const baseUrl = this.config.getOrThrow('UNIVERSITY_B_URL');
+        const response = await fetch(`${baseUrl}/students`, {
+            signal: AbortSignal.timeout(5000),
+        });
+        if (!response.ok) {
+            throw new Error('Error consultando listado de Universidad B');
+        }
+        const students = (await response.json());
+        return students.map((student) => this.adapt(student));
     }
     async findByDocument(document) {
         const baseUrl = this.config.getOrThrow('UNIVERSITY_B_URL');
@@ -24,8 +36,8 @@ let UniversityBAdapter = class UniversityBAdapter {
         if (!response.ok) {
             throw new Error('Error consultando Universidad B');
         }
-        const students = await response.json();
-        return students.map(student => this.adapt(student));
+        const students = (await response.json());
+        return students.map((student) => this.adapt(student));
     }
     adapt(student) {
         const statusMap = {
@@ -35,7 +47,7 @@ let UniversityBAdapter = class UniversityBAdapter {
         };
         const status = statusMap[student.academic_status];
         if (!status) {
-            throw new Error('Estado académico desconocido');
+            throw new Error('Estado académico desconocido en Universidad B');
         }
         const programMap = {
             'Systems Engineering': 'Ingenieria de Sistemas',
@@ -50,7 +62,7 @@ let UniversityBAdapter = class UniversityBAdapter {
             program: programMap[student.program] ?? student.program,
             semester: null,
             academicYear: student.academic_level,
-            average: student.gpa * 5,
+            average: Number((student.gpa * 5).toFixed(2)),
             status,
         };
     }

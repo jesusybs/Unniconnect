@@ -1,15 +1,12 @@
-import { AcademicRecord }
-  from './academic-record.interface';
+import { AcademicRecord } from './academic-record.interface';
 
-export const UNIVERSITY_PROVIDERS =
-  Symbol('UNIVERSITY_PROVIDERS');
+export const UNIVERSITY_PROVIDERS = Symbol('UNIVERSITY_PROVIDERS');
 
 export interface UniversityProvider {
-
   readonly universityId: string;
+  readonly universityName: string;
 
-  findByDocument(
-    document: string,
-  ): Promise<AcademicRecord[]>;
+  findAll(): Promise<AcademicRecord[]>;
 
+  findByDocument(document: string): Promise<AcademicRecord[]>;
 }

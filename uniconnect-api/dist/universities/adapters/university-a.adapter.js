@@ -15,8 +15,20 @@ const config_1 = require("@nestjs/config");
 let UniversityAAdapter = class UniversityAAdapter {
     config;
     universityId = 'UNI-A';
+    universityName = 'Universidad A (NestJS / PostgreSQL)';
     constructor(config) {
         this.config = config;
+    }
+    async findAll() {
+        const baseUrl = this.config.getOrThrow('UNIVERSITY_A_URL');
+        const response = await fetch(`${baseUrl}/students`, {
+            signal: AbortSignal.timeout(5000),
+        });
+        if (!response.ok) {
+            throw new Error('Error consultando listado de Universidad A');
+        }
+        const students = (await response.json());
+        return students.map((student) => this.adapt(student));
     }
     async findByDocument(document) {
         const baseUrl = this.config.getOrThrow('UNIVERSITY_A_URL');
@@ -24,8 +36,8 @@ let UniversityAAdapter = class UniversityAAdapter {
         if (!response.ok) {
             throw new Error('Error consultando Universidad A');
         }
-        const students = await response.json();
-        return students.map(student => this.adapt(student));
+        const students = (await response.json());
+        return students.map((student) => this.adapt(student));
     }
     adapt(student) {
         const statusMap = {
