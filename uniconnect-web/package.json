@@ -1,0 +1,10 @@
+{
+  "name": "uniconnect-web",
+  "version": "1.0.0",
+  "description": "Interfaz funcional de UniConnect SCZ (Etapa 1) y Gestion de Beneficios Estudiantiles (Etapa 2)",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}
