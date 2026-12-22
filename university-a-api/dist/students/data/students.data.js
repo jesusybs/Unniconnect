@@ -5,7 +5,7 @@ exports.STUDENTS = [
     {
         id: 1,
         matricula: 'UA-2026-001',
-        documento: '777776',
+        documento: 'EST-001',
         nombres: 'Carlos',
         apellidos: 'Perez',
         carrera: 'Ingenieria de Sistemas',
