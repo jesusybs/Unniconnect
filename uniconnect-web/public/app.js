@@ -255,7 +255,7 @@ async function loadApplicationsAndEvents() {
     countEl.textContent = `${apps.length} registro(s)`;
 
     if (!apps.length) {
-      tbody.innerHTML = `<tr><td colspan="8" class="muted">Aún no existen solicitudes registradas.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" class="muted">Aún no existen solicitudes registradas.</td></tr>`;
     } else {
       tbody.innerHTML = apps
         .map(
@@ -269,6 +269,7 @@ async function loadApplicationsAndEvents() {
           <td>${a.eligible ? '<span class="state-pill state-ok">Aprobado</span>' : '<span class="state-pill state-bad">Rechazado</span>'}</td>
           <td class="num"><strong>${a.discountPercent}%</strong> (-Bs. ${a.discountAmount})</td>
           <td class="num"><strong>Bs. ${a.finalTuition}</strong></td>
+          <td class="num"><button class="btn btn-outline btn-xs" onclick="deleteApplication('${a.id}')">Eliminar</button></td>
         </tr>`,
         )
         .join('');
@@ -292,7 +293,24 @@ async function loadApplicationsAndEvents() {
   }
 }
 
+async function deleteApplication(id) {
+  try {
+    await fetch(`${BENEFITS_API}/benefits/applications/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    loadApplicationsAndEvents();
+  } catch {
+    // ignore
+  }
+}
+window.deleteApplication = deleteApplication;
+
 document.getElementById('btn-eval-benefit').addEventListener('click', async () => {
+  const btn = document.getElementById('btn-eval-benefit');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = 'Evaluando...';
+
   const doc = document.getElementById('b-doc').value.trim();
   const benefitCode = document.getElementById('b-code').value;
   const baseTuition = Number(document.getElementById('b-tuition').value);
@@ -308,7 +326,7 @@ document.getElementById('btn-eval-benefit').addEventListener('click', async () =
     });
     const data = await res.json();
     if (!res.ok) {
-      box.innerHTML = `<span class="state-pill state-bad">Error ${res.status}</span> <p style="margin-top:6px;">${data.message || 'Error en evaluación'}</p>`;
+      box.innerHTML = `<span class="state-pill state-bad">${res.status === 409 ? 'Solicitud duplicada' : 'Error ' + res.status}</span> <p style="margin-top:6px;">${data.message || 'Error en evaluación'}</p>`;
       return;
     }
     const app = data.application;
@@ -324,6 +342,9 @@ document.getElementById('btn-eval-benefit').addEventListener('click', async () =
     loadApplicationsAndEvents();
   } catch {
     box.innerHTML = '<span class="state-pill state-bad">Error de conexión con Benefits API</span>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Evaluar y registrar';
   }
 });
 
