@@ -335,7 +335,29 @@ document.getElementById('btn-refresh-e2').addEventListener('click', () => {
 });
 
 // Initial load
-loadHealth();
-loadStudents();
-loadBenefitsCatalog();
-loadApplicationsAndEvents();
+async function init() {
+  await Promise.all([
+    loadHealth(),
+    loadStudents(),
+    loadBenefitsCatalog(),
+    loadApplicationsAndEvents(),
+  ]);
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const tab = urlParams.get('tab');
+  if (tab) {
+    const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+    if (btn) btn.click();
+  }
+  const inspectDoc = urlParams.get('inspect');
+  if (inspectDoc) {
+    inspectDocument(inspectDoc);
+  }
+  const autoSim = urlParams.get('simulate');
+  if (autoSim) {
+    document.getElementById('b-doc').value = autoSim;
+    document.getElementById('btn-sim-all').click();
+  }
+}
+
+init();
