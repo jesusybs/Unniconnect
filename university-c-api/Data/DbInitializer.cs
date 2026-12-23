@@ -18,7 +18,7 @@ public static class DbInitializer
             new()
             {
                 EstCode = "UPDS-2026-001",
-                NumberIdentify = "EST-001",
+                NumberIdentify = "8145210SC",
                 FirstName = "Carlos",
                 LastName = "Perez",
                 Program = "Ing. en Sistemas",
@@ -40,7 +40,7 @@ public static class DbInitializer
             new()
             {
                 EstCode = "UPDS-2026-003",
-                NumberIdentify = "777777",
+                NumberIdentify = "7741205SC",
                 FirstName = "Maria",
                 LastName = "Lopez",
                 Program = "Derecho",
@@ -51,7 +51,7 @@ public static class DbInitializer
             new()
             {
                 EstCode = "UPDS-2026-004",
-                NumberIdentify = "EST-009",
+                NumberIdentify = "6890312SC",
                 FirstName = "Diego",
                 LastName = "Arias",
                 Program = "Ingenieria Comercial",
@@ -62,7 +62,7 @@ public static class DbInitializer
             new()
             {
                 EstCode = "UPDS-2026-005",
-                NumberIdentify = "EST-010",
+                NumberIdentify = "9124580SC",
                 FirstName = "Valeria",
                 LastName = "Mendieta",
                 Program = "Ingenieria de Sistemas",
@@ -73,7 +73,7 @@ public static class DbInitializer
             new()
             {
                 EstCode = "UPDS-2026-006",
-                NumberIdentify = "EST-011",
+                NumberIdentify = "5412098SC",
                 FirstName = "Jorge",
                 LastName = "Salazar",
                 Program = "Ingenieria Industrial",

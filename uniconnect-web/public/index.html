@@ -51,7 +51,7 @@
         <header class="page-head">
           <div>
             <h1>Registro Académico Consolidado</h1>
-            <p class="page-desc">Consulta unificada de estudiantes provenientes de Universidad A, Universidad B y Universidad C bajo el contrato <code>AcademicRecord</code>.</p>
+            <p class="page-desc">Consulta unificada de estudiantes de <strong>UAGRM</strong>, <strong>UCB Santa Cruz</strong> y <strong>UPDS</strong> bajo el contrato <code>AcademicRecord</code>.</p>
           </div>
           <div class="head-actions">
             <button id="btn-refresh-e1" class="btn btn-outline">Sincronizar</button>
@@ -69,9 +69,9 @@
             </div>
             <select id="f-uni" aria-label="Universidad">
               <option value="">Todas las universidades</option>
-              <option value="UNI-A">UNI-A · NestJS</option>
-              <option value="UNI-B">UNI-B · Laravel</option>
-              <option value="UNI-C">UNI-C · ASP.NET Core</option>
+              <option value="UAGRM">UAGRM · NestJS</option>
+              <option value="UCB">UCB Santa Cruz · Laravel</option>
+              <option value="UPDS">UPDS · ASP.NET Core</option>
             </select>
             <select id="f-status" aria-label="Estado académico">
               <option value="">Todos los estados</option>
@@ -87,12 +87,12 @@
           <div class="table-subbar">
             <span id="records-summary" class="muted">Cargando registros...</span>
             <div class="inline-links">
-              <span class="muted">Accesos rápidos:</span>
-              <button class="text-link" data-doc="EST-001">EST-001 (3 universidades)</button>
+              <span class="muted">CI de consulta:</span>
+              <button class="text-link" data-doc="8145210SC">8145210SC (UAGRM · UCB · UPDS)</button>
               <span class="sep">·</span>
-              <button class="text-link" data-doc="777777">777777 (A y C)</button>
+              <button class="text-link" data-doc="7741205SC">7741205SC (UAGRM · UPDS)</button>
               <span class="sep">·</span>
-              <button class="text-link" data-doc="EST-010">EST-010 (Egresada)</button>
+              <button class="text-link" data-doc="9124580SC">9124580SC (Egresada)</button>
             </div>
           </div>
 
@@ -136,20 +136,20 @@
             <div class="card-head">
               <h2>Evaluación de solicitud</h2>
               <div class="inline-links">
-                <button class="text-link b-doc" data-bdoc="EST-001">EST-001</button>
+                <button class="text-link b-doc" data-bdoc="8145210SC">8145210SC</button>
                 <span class="sep">·</span>
-                <button class="text-link b-doc" data-bdoc="EST-009">EST-009</button>
+                <button class="text-link b-doc" data-bdoc="6890312SC">6890312SC</button>
                 <span class="sep">·</span>
-                <button class="text-link b-doc" data-bdoc="EST-010">EST-010</button>
+                <button class="text-link b-doc" data-bdoc="9124580SC">9124580SC</button>
                 <span class="sep">·</span>
-                <button class="text-link b-doc" data-bdoc="EST-011">EST-011</button>
+                <button class="text-link b-doc" data-bdoc="5412098SC">5412098SC</button>
               </div>
             </div>
 
             <div class="form-grid">
               <div class="field">
-                <label for="b-doc">Documento de identidad (CI / Código)</label>
-                <input id="b-doc" type="text" value="EST-001" placeholder="Ej. EST-001" />
+                <label for="b-doc">Cédula de Identidad (CI)</label>
+                <input id="b-doc" type="text" value="8145210SC" placeholder="Ej. 8145210SC" />
               </div>
               <div class="field">
                 <label for="b-tuition">Matrícula base (Bs.)</label>

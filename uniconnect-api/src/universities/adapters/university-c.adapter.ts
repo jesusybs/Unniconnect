@@ -23,8 +23,8 @@ interface UniversityCStudent {
  */
 @Injectable()
 export class UniversityCAdapter implements UniversityProvider {
-  readonly universityId = 'UNI-C';
-  readonly universityName = 'Universidad C (C# ASP.NET Core / EF Core)';
+  readonly universityId = 'UPDS';
+  readonly universityName = 'UPDS Santa Cruz (ASP.NET Core 8 / EF Core)';
 
   constructor(private readonly config: ConfigService) {}
 

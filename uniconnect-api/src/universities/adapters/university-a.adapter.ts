@@ -22,8 +22,8 @@ interface UniversityAStudent {
  */
 @Injectable()
 export class UniversityAAdapter implements UniversityProvider {
-  readonly universityId = 'UNI-A';
-  readonly universityName = 'Universidad A (NestJS / PostgreSQL)';
+  readonly universityId = 'UAGRM';
+  readonly universityName = 'UAGRM (NestJS / PostgreSQL)';
 
   // Inyección de Dependencias: NestJS inyecta ConfigService para leer UNIVERSITY_A_URL del .env
   constructor(private readonly config: ConfigService) {}

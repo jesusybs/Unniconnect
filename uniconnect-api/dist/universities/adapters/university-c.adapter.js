@@ -14,8 +14,8 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 let UniversityCAdapter = class UniversityCAdapter {
     config;
-    universityId = 'UNI-C';
-    universityName = 'Universidad C (C# ASP.NET Core / EF Core)';
+    universityId = 'UPDS';
+    universityName = 'UPDS Santa Cruz (ASP.NET Core 8 / EF Core)';
     constructor(config) {
         this.config = config;
     }

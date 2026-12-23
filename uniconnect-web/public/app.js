@@ -12,9 +12,9 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
 });
 
 function statusPill(st) {
-  if (st === 'ACTIVE') return '<span class="state-pill state-ok">ACTIVE</span>';
-  if (st === 'GRADUATED') return '<span class="state-pill state-warn">GRADUATED</span>';
-  return '<span class="state-pill state-bad">INACTIVE</span>';
+  if (st === 'ACTIVE') return '<span class="state-pill state-ok">Activo</span>';
+  if (st === 'GRADUATED') return '<span class="state-pill state-warn">Graduado</span>';
+  return '<span class="state-pill state-bad">Inactivo</span>';
 }
 
 // ==================== ETAPA 1 ====================

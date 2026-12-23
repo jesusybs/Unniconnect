@@ -14,8 +14,8 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 let UniversityAAdapter = class UniversityAAdapter {
     config;
-    universityId = 'UNI-A';
-    universityName = 'Universidad A (NestJS / PostgreSQL)';
+    universityId = 'UAGRM';
+    universityName = 'UAGRM (NestJS / PostgreSQL)';
     constructor(config) {
         this.config = config;
     }

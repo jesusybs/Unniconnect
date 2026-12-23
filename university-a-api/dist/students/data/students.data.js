@@ -4,8 +4,8 @@ exports.STUDENTS = void 0;
 exports.STUDENTS = [
     {
         id: 1,
-        matricula: 'UA-2026-001',
-        documento: 'EST-001',
+        matricula: 'UAGRM-2026-001',
+        documento: '8145210SC',
         nombres: 'Carlos',
         apellidos: 'Perez',
         carrera: 'Ingenieria de Sistemas',
@@ -15,8 +15,8 @@ exports.STUDENTS = [
     },
     {
         id: 2,
-        matricula: 'UA-2026-002',
-        documento: '777777',
+        matricula: 'UAGRM-2026-002',
+        documento: '7741205SC',
         nombres: 'Maria',
         apellidos: 'Lopez',
         carrera: 'Administracion de Empresas',
@@ -26,8 +26,8 @@ exports.STUDENTS = [
     },
     {
         id: 3,
-        matricula: 'UA-2026-003',
-        documento: '777778',
+        matricula: 'UAGRM-2026-003',
+        documento: '6234891SC',
         nombres: 'Luis',
         apellidos: 'Rojas',
         carrera: 'Ingenieria Industrial',
@@ -37,8 +37,8 @@ exports.STUDENTS = [
     },
     {
         id: 4,
-        matricula: 'UA-2026-004',
-        documento: '7777769',
+        matricula: 'UAGRM-2026-004',
+        documento: '5891234SC',
         nombres: 'Ana',
         apellidos: 'Vargas',
         carrera: 'Ingenieria de Sistemas',
@@ -48,8 +48,8 @@ exports.STUDENTS = [
     },
     {
         id: 5,
-        matricula: 'UA-2026-005',
-        documento: '7777765',
+        matricula: 'UAGRM-2026-005',
+        documento: '9045123SC',
         nombres: 'Mariel',
         apellidos: 'Condori',
         carrera: 'Ingenieria de Sistemas',

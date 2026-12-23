@@ -22,8 +22,8 @@ interface UniversityBStudent {
  */
 @Injectable()
 export class UniversityBAdapter implements UniversityProvider {
-  readonly universityId = 'UNI-B';
-  readonly universityName = 'Universidad B (Laravel / MySQL)';
+  readonly universityId = 'UCB';
+  readonly universityName = 'UCB Santa Cruz (Laravel / MySQL)';
 
   constructor(private readonly config: ConfigService) {}
 

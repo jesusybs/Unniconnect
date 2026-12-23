@@ -1,23 +1,14 @@
 :root {
-  --bg: #f5f6f8;
+  --bg: #f6f6f7;
   --surface: #ffffff;
-  --surface-subtle: #f9fafb;
-  --border: #e2e6ec;
-  --border-strong: #cbd2dc;
-  --ink: #111827;
-  --ink-2: #374151;
-  --muted: #64748b;
-  --navy: #16324f;
-  --navy-hover: #0f253b;
-  --ok-text: #166534;
-  --ok-bg: #f0fdf4;
-  --ok-border: #bbf7d0;
-  --warn-text: #92400e;
-  --warn-bg: #fffbeb;
-  --warn-border: #fde68a;
-  --bad-text: #991b1b;
-  --bad-bg: #fef2f2;
-  --bad-border: #fecaca;
+  --surface-subtle: #fafafa;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --ink: #111113;
+  --ink-2: #3f3f46;
+  --muted: #71717a;
+  --primary: #18181b;
+  --primary-hover: #27272a;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -69,13 +60,13 @@ body {
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background: var(--navy);
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  background: var(--primary);
   color: #ffffff;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 14px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -117,10 +108,10 @@ body {
 }
 .nav-item:hover { background: var(--surface-subtle); color: var(--ink); }
 .nav-item.active {
-  background: #edf2f7;
-  color: var(--navy);
+  background: #f1f1f3;
+  color: var(--ink);
   font-weight: 600;
-  border-color: #d6e0ea;
+  border-color: var(--border);
 }
 
 .sidebar-footer {
@@ -152,8 +143,8 @@ body {
   border-radius: 50%;
   display: inline-block;
 }
-.dot-up { background: #16a34a; }
-.dot-down { background: #dc2626; }
+.dot-up { background: #18181b; }
+.dot-down { background: transparent; border: 1.2px solid #71717a; }
 
 .author-meta {
   padding: 10px 8px 0;
@@ -270,8 +261,8 @@ body {
 .input-narrow { width: 104px !important; }
 .toolbar input:focus, .toolbar select:focus,
 .field input:focus, .field select:focus {
-  border-color: var(--navy);
-  box-shadow: 0 0 0 2px rgba(22, 50, 79, 0.1);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.08);
 }
 
 .table-subbar {
@@ -289,22 +280,25 @@ body {
 .text-link {
   background: none;
   border: none;
-  color: var(--navy);
+  color: var(--ink);
   font-weight: 600;
   font-size: 12.5px;
   cursor: pointer;
   padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 2px;
 }
-.text-link:hover { text-decoration: underline; }
+.text-link:hover { text-decoration-color: var(--ink); }
 .sep { color: var(--border-strong); }
 
-/* Buttons */
+/* Buttons — estrictamente monocromáticos */
 .btn {
   height: 34px;
   padding: 0 13px;
   border-radius: 5px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   border: 1px solid transparent;
   display: inline-flex;
@@ -312,8 +306,8 @@ body {
   justify-content: center;
   white-space: nowrap;
 }
-.btn-primary { background: var(--navy); color: #ffffff; }
-.btn-primary:hover { background: var(--navy-hover); }
+.btn-primary { background: var(--primary); color: #ffffff; }
+.btn-primary:hover { background: var(--primary-hover); }
 .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
 .btn-outline:hover { background: var(--surface-subtle); }
 .btn-ghost { background: transparent; color: var(--muted); }
@@ -346,29 +340,38 @@ tbody tr:hover td { background: #f8fafc; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .mono { font-family: Consolas, Menlo, monospace; font-size: 12.2px; color: var(--ink-2); }
 
-/* Clean restrained badges */
+/* Etiquetas sobrias sin cajas de colores */
 .src-tag {
   display: inline-block;
   font-family: Consolas, Menlo, monospace;
   font-size: 11.5px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: #f1f5f9;
-  color: var(--navy);
-  border: 1px solid #d6e0ea;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1px solid var(--border);
 }
 .state-pill {
-  display: inline-block;
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 4px;
-  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
 }
-.state-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
-.state-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
-.state-bad { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-border); }
+.state-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.state-ok::before { background: #18181b; }
+.state-warn::before { background: #71717a; }
+.state-bad { color: var(--muted); }
+.state-bad::before { background: transparent; border: 1.2px solid #71717a; }
 .tag-subtle {
   font-family: Consolas, Menlo, monospace;
   font-size: 11.5px;
@@ -387,9 +390,10 @@ tbody tr:hover td { background: #f8fafc; }
   font-size: 13px;
 }
 .notice-warn {
-  background: var(--warn-bg);
-  border: 1px solid var(--warn-border);
-  color: var(--warn-text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--ink);
+  color: var(--ink);
 }
 .hidden { display: none !important; }
 .muted { color: var(--muted); }
@@ -413,8 +417,8 @@ tbody tr:hover td { background: #f8fafc; }
 .strategy-code {
   font-family: Consolas, Menlo, monospace;
   font-size: 11px;
-  font-weight: 700;
-  color: var(--navy);
+  font-weight: 600;
+  color: var(--muted);
   margin-bottom: 3px;
 }
 .strategy-card h3 { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
@@ -468,11 +472,11 @@ tbody tr:hover td { background: #f8fafc; }
   padding: 9px 11px;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--navy);
+  border-left: 2px solid var(--primary);
   border-radius: 4px;
   font-size: 12.5px;
 }
-.event-row.notif { border-left-color: #16a34a; }
+.event-row.notif { border-left-color: var(--muted); }
 .event-meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; font-family: Consolas, monospace; }
 
 /* Code comparison */
@@ -492,10 +496,10 @@ tbody tr:hover td { background: #f8fafc; }
 code {
   font-family: Consolas, Menlo, monospace;
   font-size: 12px;
-  background: #f1f5f9;
+  background: #f4f4f5;
   padding: 1px 5px;
   border-radius: 3px;
-  color: var(--navy);
+  color: var(--ink);
 }
 
 /* Modal */

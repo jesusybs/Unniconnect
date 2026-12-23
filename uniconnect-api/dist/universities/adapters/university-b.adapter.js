@@ -14,8 +14,8 @@ const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 let UniversityBAdapter = class UniversityBAdapter {
     config;
-    universityId = 'UNI-B';
-    universityName = 'Universidad B (Laravel / MySQL)';
+    universityId = 'UCB';
+    universityName = 'UCB Santa Cruz (Laravel / MySQL)';
     constructor(config) {
         this.config = config;
     }

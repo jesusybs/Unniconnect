@@ -11,8 +11,8 @@ class StudentSeeder extends Seeder
     {
         $students = [
             [
-                'student_code' => 'UB-2026-501',
-                'identity_number' => 'EST-001',
+                'student_code' => 'UCB-2026-501',
+                'identity_number' => '8145210SC',
                 'first_name' => 'Carlos',
                 'last_name' => 'Perez',
                 'program' => 'Systems Engineering',
@@ -21,8 +21,8 @@ class StudentSeeder extends Seeder
                 'academic_status' => 1,
             ],
             [
-                'student_code' => 'UB-2026-502',
-                'identity_number' => 'EST-006',
+                'student_code' => 'UCB-2026-502',
+                'identity_number' => '8451209SC',
                 'first_name' => 'Andrea',
                 'last_name' => 'Suarez',
                 'program' => 'Business Administration',
@@ -31,8 +31,8 @@ class StudentSeeder extends Seeder
                 'academic_status' => 1,
             ],
             [
-                'student_code' => 'UB-2026-503',
-                'identity_number' => 'EST-007',
+                'student_code' => 'UCB-2026-503',
+                'identity_number' => '7123498SC',
                 'first_name' => 'Miguel',
                 'last_name' => 'Fernandez',
                 'program' => 'Industrial Engineering',
@@ -41,8 +41,8 @@ class StudentSeeder extends Seeder
                 'academic_status' => 0,
             ],
             [
-                'student_code' => 'UB-2026-504',
-                'identity_number' => 'EST-008',
+                'student_code' => 'UCB-2026-504',
+                'identity_number' => '8876123SC',
                 'first_name' => 'Sofia',
                 'last_name' => 'Mendez',
                 'program' => 'Systems Engineering',
