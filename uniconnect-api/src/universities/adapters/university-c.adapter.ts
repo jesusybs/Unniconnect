@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { AcademicRecord } from '../interfaces/academic-record.interface';
 import { UniversityProvider } from '../interfaces/university-provider.interface';
 
+/** Estructura nativa de Universidad C (C# ASP.NET Core 8 + EF Core 8). */
 interface UniversityCStudent {
   est_code: string;
   number_identify: string;
@@ -15,6 +16,11 @@ interface UniversityCStudent {
   status_code: 'VIGENTE' | 'SUSPENDIDO' | 'EGRESADO';
 }
 
+/**
+ * PATRÓN ADAPTER (Estructural) + PRINCIPIO OCP (Abierto/Cerrado):
+ * Integrar esta tercera universidad en C# NO requirió modificar UniversitiesService;
+ * bastó implementar UniversityProvider aquí y registrarlo en UniversitiesModule.
+ */
 @Injectable()
 export class UniversityCAdapter implements UniversityProvider {
   readonly universityId = 'UNI-C';
@@ -25,6 +31,7 @@ export class UniversityCAdapter implements UniversityProvider {
   async findAll(): Promise<AcademicRecord[]> {
     const baseUrl = this.config.getOrThrow<string>('UNIVERSITY_C_URL');
 
+    // Timeout de 5 segundos (Resiliencia en microservicios)
     const response = await fetch(`${baseUrl}/students`, {
       signal: AbortSignal.timeout(5000),
     });
@@ -53,6 +60,12 @@ export class UniversityCAdapter implements UniversityProvider {
     return students.map((student) => this.adapt(student));
   }
 
+  /**
+   * Normaliza el contrato de Universidad C al modelo unificado AcademicRecord:
+   * - Traduce status_code ('VIGENTE'|'SUSPENDIDO'|'EGRESADO') a ('ACTIVE'|'INACTIVE'|'GRADUATED')
+   * - Estandariza nombres abreviados de carreras ('Ing. en Sistemas' → 'Ingenieria de Sistemas')
+   * - Calcula academicYear a partir de semester
+   */
   private adapt(student: UniversityCStudent): AcademicRecord {
     const statusMap: Record<UniversityCStudent['status_code'], AcademicRecord['status']> = {
       VIGENTE: 'ACTIVE',

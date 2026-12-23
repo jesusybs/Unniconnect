@@ -17,6 +17,12 @@ export interface StudentFilters {
   maxAverage?: number;
 }
 
+/**
+ * PATRÓN API COMPOSITION / AGGREGATOR (Microservices.io) + PRINCIPIOS DIP, OCP y SRP:
+ * - DIP: recibe `UniversityProvider[]` por token Symbol; no conoce ni NestJS, ni Laravel, ni C#.
+ * - OCP: agregar Universidad C no obligó a modificar este servicio.
+ * - RESILIENCIA: usa `Promise.allSettled` (NO `Promise.all`) para tolerar fallos parciales.
+ */
 @Injectable()
 export class UniversitiesService {
   constructor(
@@ -24,19 +30,27 @@ export class UniversitiesService {
     private readonly providers: UniversityProvider[],
   ) {}
 
+  /**
+   * Consulta en paralelo a todas las universidades, consolida los registros
+   * normalizados y aplica los filtros solicitados.
+   */
   async findAll(filters: StudentFilters = {}) {
+    // Promise.allSettled espera a todas aunque alguna universidad esté caída
     const results = await Promise.allSettled(
       this.providers.map((provider) => provider.findAll()),
     );
 
+    // Extrae solo los registros de las universidades que respondieron con éxito
     const allRecords = results.flatMap((result) =>
       result.status === 'fulfilled' ? result.value : [],
     );
 
+    // Identifica qué universidades fallaron para informar degradación elegante
     const unavailableUniversities = results.flatMap((result, index) =>
       result.status === 'rejected' ? [this.providers[index].universityId] : [],
     );
 
+    // Solo lanza HTTP 503 si TODAS las universidades están caídas
     if (unavailableUniversities.length === this.providers.length) {
       throw new ServiceUnavailableException(
         'Ninguna universidad está disponible',
@@ -55,6 +69,10 @@ export class UniversitiesService {
     };
   }
 
+  /**
+   * Busca el historial académico consolidado de un estudiante por su documento/CI
+   * en todas las universidades integradas.
+   */
   async findByDocument(document: string) {
     const results = await Promise.allSettled(
       this.providers.map((provider) => provider.findByDocument(document)),
@@ -83,6 +101,7 @@ export class UniversitiesService {
     };
   }
 
+  /** Verifica en paralelo el estado de salud, latencia y cantidad de registros de cada universidad. */
   async getHealth() {
     const results = await Promise.allSettled(
       this.providers.map(async (provider) => {
@@ -121,6 +140,7 @@ export class UniversitiesService {
     };
   }
 
+  /** Filtra registros consolidados por universidad, estado, carrera, promedio y texto libre. */
   private applyFilters(
     records: AcademicRecord[],
     filters: StudentFilters,

@@ -12,6 +12,12 @@ import { MemoryStudentRepository } from './repositories/memory-students.reposito
 dotenv.config();
 const useMemoryStorage = process.env.STORAGE_DRIVER === 'memory';
 
+/**
+ * PATRÓN REPOSITORY + INYECCIÓN DE DEPENDENCIAS (DIP):
+ * Gracias a que StudentsService depende del contrato STUDENTS_REPOSITORY y no de TypeORM,
+ * podemos alternar entre MemoryStudentRepository y TypeOrmStudentRepository (PostgreSQL)
+ * cambiando únicamente la configuración en este módulo, sin tocar el servicio ni el controlador.
+ */
 @Module({
   imports: useMemoryStorage
     ? []

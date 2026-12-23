@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { AcademicRecord } from '../interfaces/academic-record.interface';
 import { UniversityProvider } from '../interfaces/university-provider.interface';
 
+/** Estructura nativa (inglés snake_case, GPA 0-20, estado numérico) de Universidad B (Laravel). */
 interface UniversityBStudent {
   student_code: string;
   identity_number: string;
@@ -15,6 +16,10 @@ interface UniversityBStudent {
   academic_status: number;
 }
 
+/**
+ * PATRÓN ADAPTER (Estructural):
+ * Adapta las respuestas de Universidad B (Laravel / Eloquent) al modelo estándar AcademicRecord.
+ */
 @Injectable()
 export class UniversityBAdapter implements UniversityProvider {
   readonly universityId = 'UNI-B';
@@ -25,6 +30,7 @@ export class UniversityBAdapter implements UniversityProvider {
   async findAll(): Promise<AcademicRecord[]> {
     const baseUrl = this.config.getOrThrow<string>('UNIVERSITY_B_URL');
 
+    // Timeout de 5s para evitar fallos en cascada si Laravel no responde
     const response = await fetch(`${baseUrl}/students`, {
       signal: AbortSignal.timeout(5000),
     });
@@ -53,6 +59,13 @@ export class UniversityBAdapter implements UniversityProvider {
     return students.map((student) => this.adapt(student));
   }
 
+  /**
+   * Transformaciones específicas de Universidad B:
+   * - Convierte academic_status numérico (0, 1, 2) a enum estándar
+   * - Traduce nombres de carreras de inglés a español
+   * - Convierte escala GPA (0 a 20) a escala estándar (0 a 100) multiplicando por 5
+   * - Como trabaja por años académicos, deja semester en null y asigna academicYear
+   */
   private adapt(student: UniversityBStudent): AcademicRecord {
     const statusMap: Record<number, AcademicRecord['status']> = {
       0: 'INACTIVE',
