@@ -3,242 +3,277 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UniConnect SCZ — Centralizador Académico y Beneficios</title>
+  <title>UniConnect SCZ — Sistema Centralizador Académico</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-logo">UC</div>
-        <div>
-          <h1>UniConnect SCZ</h1>
-          <p>Programación IV · Grupo 7 — Jesús Yailzon Benegas Seas · Arquitectura de Microservicios y Patrones</p>
+  <div class="app-shell">
+    <!-- Barra lateral institucional -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">U</div>
+        <div class="brand-copy">
+          <span class="brand-name">UniConnect SCZ</span>
+          <span class="brand-sub">Red Académica Santa Cruz</span>
         </div>
       </div>
-      <nav class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="etapa1">Etapa 1 · Centralizador</button>
-        <button class="tab-btn" data-tab="etapa2">Etapa 2 · Beneficios</button>
-        <button class="tab-btn" data-tab="comparativa">Antes vs. Después</button>
+
+      <div class="nav-group-label">Módulos</div>
+      <nav class="side-nav" role="tablist">
+        <button class="nav-item active" data-tab="etapa1">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+          <span>Registro Consolidado</span>
+        </button>
+        <button class="nav-item" data-tab="etapa2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span>Beneficios y Becas</span>
+        </button>
+        <button class="nav-item" data-tab="comparativa">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Refactorización</span>
+        </button>
       </nav>
-    </div>
-  </header>
 
-  <main class="container">
-    <!-- ==================== ETAPA 1 ==================== -->
-    <section id="tab-etapa1" class="tab-panel active">
-      <div class="section-header">
-        <div>
-          <h2>Centralizador Académico Multi-Universidad</h2>
-          <p class="subtitle">Integra <strong>UNI-A (NestJS)</strong>, <strong>UNI-B (Laravel)</strong> y <strong>UNI-C (C# ASP.NET Core 8)</strong> aplicando Patrón Adapter, Repository y Tolerancia a Fallos (<code>Promise.allSettled</code>).</p>
+      <div class="sidebar-footer">
+        <div class="nav-group-label">Estado de nodos</div>
+        <div id="sidebar-nodes" class="node-list"></div>
+        <div class="author-meta">
+          <strong>Grupo 7</strong> · Programación IV<br />
+          Jesús Yailzon Benegas Seas
         </div>
-        <button id="btn-refresh-e1" class="btn secondary">↻ Actualizar fuentes</button>
       </div>
+    </aside>
 
-      <div id="health-grid" class="health-grid"></div>
-      <div id="degraded-banner" class="alert warn hidden"></div>
-
-      <div class="panel">
-        <div class="filters-grid">
-          <div class="field">
-            <label for="f-search">Buscar (Nombre, CI/Doc, Matrícula o Carrera)</label>
-            <input id="f-search" type="text" placeholder="Ej: EST-001, Carlos, Sistemas, UPDS..." />
+    <!-- Área de trabajo principal -->
+    <main class="main-area">
+      <!-- ==================== ETAPA 1 ==================== -->
+      <section id="tab-etapa1" class="tab-panel active">
+        <header class="page-head">
+          <div>
+            <h1>Registro Académico Consolidado</h1>
+            <p class="page-desc">Consulta unificada de estudiantes provenientes de Universidad A, Universidad B y Universidad C bajo el contrato <code>AcademicRecord</code>.</p>
           </div>
-          <div class="field">
-            <label for="f-uni">Universidad</label>
-            <select id="f-uni">
-              <option value="">Todas (A, B y C)</option>
+          <div class="head-actions">
+            <button id="btn-refresh-e1" class="btn btn-outline">Sincronizar</button>
+          </div>
+        </header>
+
+        <div id="health-strip" class="kpi-strip"></div>
+        <div id="degraded-banner" class="notice notice-warn hidden"></div>
+
+        <section class="card">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <label class="sr-only" for="f-search">Buscar</label>
+              <input id="f-search" type="text" placeholder="Buscar por nombre, documento, matrícula o carrera..." />
+            </div>
+            <select id="f-uni" aria-label="Universidad">
+              <option value="">Todas las universidades</option>
               <option value="UNI-A">UNI-A · NestJS</option>
               <option value="UNI-B">UNI-B · Laravel</option>
-              <option value="UNI-C">UNI-C · C# .NET 8</option>
+              <option value="UNI-C">UNI-C · ASP.NET Core</option>
             </select>
-          </div>
-          <div class="field">
-            <label for="f-status">Estado Académico</label>
-            <select id="f-status">
-              <option value="">Todos</option>
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="GRADUATED">GRADUATED</option>
-              <option value="INACTIVE">INACTIVE</option>
+            <select id="f-status" aria-label="Estado académico">
+              <option value="">Todos los estados</option>
+              <option value="ACTIVE">Activo (ACTIVE)</option>
+              <option value="GRADUATED">Graduado (GRADUATED)</option>
+              <option value="INACTIVE">Inactivo (INACTIVE)</option>
             </select>
+            <input id="f-min" class="input-narrow" type="number" min="0" max="100" placeholder="Prom. mín." aria-label="Promedio mínimo" />
+            <button id="btn-apply-filters" class="btn btn-primary">Filtrar</button>
+            <button id="btn-clear-filters" class="btn btn-ghost">Limpiar</button>
           </div>
-          <div class="field">
-            <label for="f-min">Promedio mínimo (0–100)</label>
-            <input id="f-min" type="number" min="0" max="100" placeholder="Ej: 85" />
-          </div>
-          <div class="field actions-inline">
-            <button id="btn-apply-filters" class="btn primary">Filtrar</button>
-            <button id="btn-clear-filters" class="btn ghost">Limpiar</button>
-          </div>
-        </div>
-      </div>
 
-      <div class="panel">
-        <div class="table-meta">
-          <span id="records-summary">Cargando registros consolidados...</span>
-          <div class="quick-chips">
-            <span>Pruebas rápidas:</span>
-            <button class="chip" data-doc="EST-001">EST-001 (3 universidades)</button>
-            <button class="chip" data-doc="777777">777777 (A + C)</button>
-            <button class="chip" data-doc="EST-010">EST-010 (Graduada)</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Universidad</th>
-                <th>Matrícula</th>
-                <th>Documento</th>
-                <th>Estudiante</th>
-                <th>Carrera (Normalizada)</th>
-                <th>Nivel</th>
-                <th>Promedio (0–100)</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="students-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== ETAPA 2 ==================== -->
-    <section id="tab-etapa2" class="tab-panel">
-      <div class="section-header">
-        <div>
-          <h2>Módulo de Beneficios y Becas Estudiantiles (Proyecto Propio)</h2>
-          <p class="subtitle">Transferencia de patrones: <strong>Strategy</strong> (cálculo de becas), <strong>Adapter</strong> (consumo de UniConnect), <strong>Observer</strong> (auditoría + notificación) y <strong>Repository</strong> (persistencia).</p>
-        </div>
-        <button id="btn-refresh-e2" class="btn secondary">↻ Recargar historial</button>
-      </div>
-
-      <div id="catalog-grid" class="catalog-grid"></div>
-
-      <div class="two-col">
-        <div class="panel">
-          <h3>Evaluar Solicitud de Beneficio</h3>
-          <div class="quick-chips" style="margin-bottom:12px;">
-            <span>Probar CI:</span>
-            <button class="chip b-doc" data-bdoc="EST-001">EST-001 (88.5 · ACTIVE)</button>
-            <button class="chip b-doc" data-bdoc="EST-009">EST-009 (94.0 · ACTIVE)</button>
-            <button class="chip b-doc" data-bdoc="EST-010">EST-010 (95.5 · GRADUATED)</button>
-            <button class="chip b-doc" data-bdoc="EST-011">EST-011 (62.0 · INACTIVE)</button>
-          </div>
-          <div class="form-stack">
-            <div class="field">
-              <label for="b-doc">Documento / CI del Estudiante (en UniConnect)</label>
-              <input id="b-doc" type="text" value="EST-001" placeholder="Ej: EST-001" />
-            </div>
-            <div class="field">
-              <label for="b-code">Estrategia de Beneficio (Patrón Strategy)</label>
-              <select id="b-code"></select>
-            </div>
-            <div class="field">
-              <label for="b-tuition">Monto base de matrícula (Bs.)</label>
-              <input id="b-tuition" type="number" min="100" max="50000" value="2500" />
-            </div>
-            <div class="actions-inline">
-              <button id="btn-eval-benefit" class="btn primary">Evaluar y Registrar</button>
-              <button id="btn-sim-all" class="btn secondary">Simular las 4 Becas</button>
+          <div class="table-subbar">
+            <span id="records-summary" class="muted">Cargando registros...</span>
+            <div class="inline-links">
+              <span class="muted">Accesos rápidos:</span>
+              <button class="text-link" data-doc="EST-001">EST-001 (3 universidades)</button>
+              <span class="sep">·</span>
+              <button class="text-link" data-doc="777777">777777 (A y C)</button>
+              <span class="sep">·</span>
+              <button class="text-link" data-doc="EST-010">EST-010 (Egresada)</button>
             </div>
           </div>
-          <div id="benefit-result" class="result-box hidden"></div>
-        </div>
 
-        <div class="panel">
-          <h3>Eventos del Patrón Observer (Auditoría + Notificación)</h3>
-          <p class="muted" style="margin-bottom:10px;font-size:0.84rem;">Cada evaluación publica <code>BENEFIT_EVALUATED</code> en <code>BenefitEventBus</code> y dispara automáticamente a <code>AuditLogObserver</code> y <code>NotificationObserver</code>.</p>
-          <div id="observer-feed" class="observer-feed">
-            <p class="muted">Evalúa una solicitud para ver los observadores en acción.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fuente</th>
+                  <th>Matrícula</th>
+                  <th>Documento</th>
+                  <th>Estudiante</th>
+                  <th>Carrera</th>
+                  <th>Nivel</th>
+                  <th class="num">Promedio</th>
+                  <th>Estado</th>
+                  <th class="num">Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
           </div>
-        </div>
-      </div>
+        </section>
+      </section>
 
-      <div class="panel">
-        <h3>Historial de Solicitudes Persistidas (Patrón Repository)</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Documento</th>
-                <th>Estudiante</th>
-                <th>Beca (Strategy)</th>
-                <th>Promedio</th>
-                <th>Resultado</th>
-                <th>Descuento</th>
-                <th>Matrícula Final</th>
-              </tr>
-            </thead>
-            <tbody id="applications-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      <!-- ==================== ETAPA 2 ==================== -->
+      <section id="tab-etapa2" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>Gestión de Beneficios y Becas</h1>
+            <p class="page-desc">Evaluación de elegibilidad sobre perfiles académicos de UniConnect mediante patrones Strategy, Adapter, Observer y Repository.</p>
+          </div>
+          <div class="head-actions">
+            <button id="btn-refresh-e2" class="btn btn-outline">Actualizar</button>
+          </div>
+        </header>
 
-    <!-- ==================== COMPARATIVA ==================== -->
-    <section id="tab-comparativa" class="tab-panel">
-      <div class="section-header">
-        <div>
-          <h2>Evidencia de Refactorización: Antes vs. Después (Defensa Etapa 2)</h2>
-          <p class="subtitle">Comparación directa entre <code>legacy/benefit-processor.legacy.ts</code> y la arquitectura refactorizada con patrones de diseño.</p>
-        </div>
-      </div>
+        <div id="catalog-grid" class="strategy-strip"></div>
 
-      <div class="two-col">
-        <div class="panel bad-border">
-          <span class="badge bad">ANTES · Código Legacy (Sin Patrones)</span>
-          <h3 style="margin-top:8px;">Problemas Detectados</h3>
-          <ul class="bullet-list">
-            <li><strong>Viola OCP:</strong> Un bloque <code>if / else if</code> gigante obliga a editar la misma clase cada vez que se agrega una beca nueva.</li>
-            <li><strong>Viola SRP:</strong> Un solo método hace <code>fetch</code>, valida reglas, calcula descuentos, guarda datos y emite logs/correos.</li>
-            <li><strong>Viola DIP:</strong> Acoplado directamente a URL fija y arreglo interno; imposible testear con mocks.</li>
-          </ul>
-          <pre class="code-block">if (benefitType === 'EXCELENCIA') {
-  if (best.status === 'ACTIVE' && best.average >= 92) ...
+        <div class="split-grid">
+          <section class="card pad">
+            <div class="card-head">
+              <h2>Evaluación de solicitud</h2>
+              <div class="inline-links">
+                <button class="text-link b-doc" data-bdoc="EST-001">EST-001</button>
+                <span class="sep">·</span>
+                <button class="text-link b-doc" data-bdoc="EST-009">EST-009</button>
+                <span class="sep">·</span>
+                <button class="text-link b-doc" data-bdoc="EST-010">EST-010</button>
+                <span class="sep">·</span>
+                <button class="text-link b-doc" data-bdoc="EST-011">EST-011</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="b-doc">Documento de identidad (CI / Código)</label>
+                <input id="b-doc" type="text" value="EST-001" placeholder="Ej. EST-001" />
+              </div>
+              <div class="field">
+                <label for="b-tuition">Matrícula base (Bs.)</label>
+                <input id="b-tuition" type="number" min="100" max="50000" value="2500" />
+              </div>
+              <div class="field full">
+                <label for="b-code">Tipo de beneficio (Estrategia)</label>
+                <select id="b-code"></select>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="btn-eval-benefit" class="btn btn-primary">Evaluar y registrar</button>
+              <button id="btn-sim-all" class="btn btn-outline">Simular todas las becas</button>
+            </div>
+
+            <div id="benefit-result" class="result-panel hidden"></div>
+          </section>
+
+          <section class="card pad">
+            <div class="card-head">
+              <h2>Bitácora de eventos (Observer)</h2>
+              <span class="tag-subtle">BenefitEventBus</span>
+            </div>
+            <p class="small-desc">Registro emitido automáticamente por <code>AuditLogObserver</code> y <code>NotificationObserver</code> ante cada evaluación.</p>
+            <div id="observer-feed" class="event-log">
+              <p class="muted">Sin eventos registrados en esta sesión.</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="table-subbar">
+            <strong>Solicitudes registradas (JsonFileBenefitsRepository)</strong>
+            <span id="apps-count" class="muted"></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Documento</th>
+                  <th>Estudiante</th>
+                  <th>Beneficio</th>
+                  <th class="num">Promedio</th>
+                  <th>Dictamen</th>
+                  <th class="num">Descuento</th>
+                  <th class="num">Matrícula final</th>
+                </tr>
+              </thead>
+              <tbody id="applications-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================== COMPARATIVA ==================== -->
+      <section id="tab-comparativa" class="tab-panel">
+        <header class="page-head">
+          <div>
+            <h1>Refactorización: Antes y Después</h1>
+            <p class="page-desc">Contraste técnico entre <code>legacy/benefit-processor.legacy.ts</code> y la implementación modular basada en patrones de diseño.</p>
+          </div>
+        </header>
+
+        <div class="split-grid">
+          <section class="card pad">
+            <div class="card-head">
+              <h2>Versión inicial (Legacy)</h2>
+              <span class="state-pill state-bad">Acoplada</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Violación de OCP:</strong> bloque <code>if / else if</code> rígido para las reglas de cada beca.</li>
+              <li><strong>Violación de SRP:</strong> consumo HTTP, reglas, almacenamiento y salida de logs mezclados en un solo método.</li>
+              <li><strong>Violación de DIP:</strong> URL fija en <code>fetch</code> y arreglo interno sin contrato de repositorio.</li>
+            </ul>
+            <pre class="code-view">if (benefitType === 'EXCELENCIA') {
+  if (best.status === 'ACTIVE' && best.average &gt;= 92) {
+    discountPercent = 65;
+  } else if (best.status === 'ACTIVE' && best.average &gt;= 85) {
+    discountPercent = 50;
+  }
 } else if (benefitType === 'DEPORTIVO') {
-  ...
-} else if (benefitType === 'SOCIAL') {
-  ...
-} // Cada nueva beca obliga a modificar esta clase!
+  // Cada nueva beca obliga a editar esta clase
+}
 
 this.savedApplications.push(result);
-console.log('[LEGACY AUDIT] ...');
-console.log('[LEGACY EMAIL] ...');</pre>
-        </div>
+console.log('[LEGACY AUDIT]', document);
+console.log('[LEGACY EMAIL]', best.fullName);</pre>
+          </section>
 
-        <div class="panel ok-border">
-          <span class="badge ok">DESPUÉS · Arquitectura Refactorizada</span>
-          <h3 style="margin-top:8px;">Patrones Aplicados y Mejoras</h3>
-          <ul class="bullet-list">
-            <li><strong>Strategy + OCP:</strong> Cada beca es una clase independiente (<code>AcademicExcellenceStrategy</code>, <code>SportsAgreementStrategy</code>, etc.) bajo <code>BenefitStrategy</code>.</li>
-            <li><strong>Adapter + DIP:</strong> <code>UniConnectAcademicAdapter</code> desacopla el dominio del JSON externo de UniConnect.</li>
-            <li><strong>Observer + SRP:</strong> <code>BenefitEventBus</code> notifica automáticamente a <code>AuditLogObserver</code> y <code>NotificationObserver</code>.</li>
-            <li><strong>Repository + Pruebas:</strong> 6 pruebas unitarias Jest pasando en verde inyectando mocks por interfaz.</li>
-          </ul>
-          <pre class="code-block">const strategy = this.strategyMap.get(dto.benefitCode);
+          <section class="card pad">
+            <div class="card-head">
+              <h2>Versión refactorizada</h2>
+              <span class="state-pill state-ok">Desacoplada</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Strategy + OCP:</strong> cuatro clases independientes que implementan <code>BenefitStrategy</code>.</li>
+              <li><strong>Adapter + DIP:</strong> <code>UniConnectAcademicAdapter</code> abstrae el consumo de UniConnect API.</li>
+              <li><strong>Observer + Repository:</strong> auditoría, notificaciones y persistencia desacopladas y verificadas con 6 pruebas Jest.</li>
+            </ul>
+            <pre class="code-view">const strategy = this.strategyMap.get(dto.benefitCode);
 const profile = await this.academicProvider
   .getProfileByDocument(dto.document);
-const calc = strategy.calculate(profile, dto.baseTuition);
 
+const calculation = strategy.calculate(profile, dto.baseTuition);
 await this.repository.save(record);
+
 this.eventBus.publish({
   type: 'BENEFIT_EVALUATED',
   application: record,
 });</pre>
+          </section>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
-  <!-- Modal historial multi-universidad -->
+  <!-- Modal de historial consolidado -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="modal-title">Historial Consolidado</h3>
-        <button id="modal-close" class="btn ghost">✕</button>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="modal-title">Historial consolidado</h2>
+        <button id="modal-close" class="btn btn-ghost">Cerrar</button>
       </div>
       <div id="modal-body"></div>
     </div>

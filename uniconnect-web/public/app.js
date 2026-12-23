@@ -1,46 +1,64 @@
 const UNICONNECT_API = 'http://127.0.0.1:3000/api';
 const BENEFITS_API = 'http://127.0.0.1:3004/api';
 
-// Tabs navigation
-document.querySelectorAll('.tab-btn').forEach((btn) => {
+// Navegación por pestañas laterales
+document.querySelectorAll('.nav-item').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach((b) => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
   });
 });
 
-function uniBadge(id) {
-  const cls = id === 'UNI-A' ? 'uni-a' : id === 'UNI-B' ? 'uni-b' : 'uni-c';
-  return `<span class="badge ${cls}">${id}</span>`;
-}
-
-function statusBadge(st) {
-  const cls = st === 'ACTIVE' ? 'ok' : st === 'GRADUATED' ? 'warn' : 'bad';
-  return `<span class="badge ${cls}">${st}</span>`;
+function statusPill(st) {
+  if (st === 'ACTIVE') return '<span class="state-pill state-ok">ACTIVE</span>';
+  if (st === 'GRADUATED') return '<span class="state-pill state-warn">GRADUATED</span>';
+  return '<span class="state-pill state-bad">INACTIVE</span>';
 }
 
 // ==================== ETAPA 1 ====================
 async function loadHealth() {
-  const grid = document.getElementById('health-grid');
+  const strip = document.getElementById('health-strip');
+  const sideNodes = document.getElementById('sidebar-nodes');
+
   try {
     const res = await fetch(`${UNICONNECT_API}/universities/health`);
     const data = await res.json();
-    grid.innerHTML = data.sources
+    const totalCount = data.sources.reduce((acc, s) => acc + s.recordCount, 0);
+
+    strip.innerHTML = `
+      <div class="kpi-cell">
+        <div class="kpi-label"><span>Registros consolidados</span><span>${data.activeUniversities}/${data.totalUniversities} activas</span></div>
+        <div class="kpi-value">${totalCount}</div>
+        <div class="kpi-sub">Estado global: ${data.status}</div>
+      </div>
+      ${data.sources
+        .map(
+          (s) => `
+        <div class="kpi-cell">
+          <div class="kpi-label">
+            <span>${s.universityId}</span>
+            <span><span class="dot ${s.status === 'UP' ? 'dot-up' : 'dot-down'}"></span> ${s.status}</span>
+          </div>
+          <div class="kpi-value">${s.recordCount}</div>
+          <div class="kpi-sub">${s.status === 'UP' ? `${s.universityName.split('(')[1]?.replace(')', '') || ''} · ${s.latencyMs} ms` : 'Sin respuesta'}</div>
+        </div>`,
+        )
+        .join('')}
+    `;
+
+    sideNodes.innerHTML = data.sources
       .map(
         (s) => `
-      <div class="health-card ${s.status === 'UP' ? 'up' : 'down'}">
-        <div>
-          <h4>${s.universityId} · ${s.universityName}</h4>
-          <p>${s.status === 'UP' ? `${s.recordCount} registros · ${s.latencyMs} ms` : 'Servicio no disponible'}</p>
-        </div>
-        <span class="badge ${s.status === 'UP' ? 'ok' : 'bad'}">${s.status}</span>
+      <div class="node-row">
+        <span class="node-left"><span class="dot ${s.status === 'UP' ? 'dot-up' : 'dot-down'}"></span>${s.universityId}</span>
+        <span class="muted">${s.status === 'UP' ? `${s.latencyMs} ms` : 'OFF'}</span>
       </div>`,
       )
       .join('');
   } catch {
-    grid.innerHTML = `<div class="alert warn">No se pudo conectar con UniConnect Centralizador (${UNICONNECT_API}).</div>`;
+    strip.innerHTML = `<div class="kpi-cell" style="grid-column:1/-1;">No se pudo conectar con UniConnect API (${UNICONNECT_API}).</div>`;
   }
 }
 
@@ -66,15 +84,15 @@ async function loadStudents() {
 
     if (!data.complete && data.unavailableUniversities?.length) {
       banner.classList.remove('hidden');
-      banner.innerHTML = `⚠️ <strong>Degradación elegante activa (Promise.allSettled):</strong> No respondieron ${data.unavailableUniversities.join(', ')}. Se muestran los registros disponibles del resto de universidades.`;
+      banner.innerHTML = `<strong>Respuesta parcial (Promise.allSettled):</strong> No respondieron ${data.unavailableUniversities.join(', ')}. Se muestran los registros disponibles del resto de fuentes.`;
     } else {
       banner.classList.add('hidden');
     }
 
-    summary.textContent = `Mostrando ${data.totalRecords} de ${data.totalUnfiltered} registros consolidados (estado: ${data.complete ? 'COMPLETO' : 'PARCIAL'}).`;
+    summary.textContent = `Mostrando ${data.totalRecords} de ${data.totalUnfiltered} registros (${data.complete ? 'consulta completa' : 'consulta parcial'}).`;
 
     if (!data.records.length) {
-      tbody.innerHTML = `<tr><td colspan="9" class="muted">No se encontraron estudiantes con los filtros aplicados.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" class="muted">No se encontraron estudiantes con los filtros indicados.</td></tr>`;
       return;
     }
 
@@ -82,23 +100,23 @@ async function loadStudents() {
       .map(
         (r) => `
       <tr>
-        <td>${uniBadge(r.universityId)}</td>
-        <td><code>${r.enrollmentId}</code></td>
+        <td><span class="src-tag">${r.universityId}</span></td>
+        <td class="mono">${r.enrollmentId}</td>
         <td><strong>${r.document}</strong></td>
         <td>${r.fullName}</td>
         <td>${r.program}</td>
-        <td>${r.semester ? `Sem. ${r.semester}` : `Año ${r.academicYear}`}</td>
-        <td><strong>${r.average}</strong></td>
-        <td>${statusBadge(r.status)}</td>
-        <td>
-          <button class="btn secondary sm" onclick="inspectDocument('${r.document}')">Historial</button>
+        <td>${r.semester ? `Semestre ${r.semester}` : `Año ${r.academicYear}`}</td>
+        <td class="num"><strong>${r.average}</strong></td>
+        <td>${statusPill(r.status)}</td>
+        <td class="num">
+          <button class="btn btn-outline btn-xs" onclick="inspectDocument('${r.document}')">Ver historial</button>
         </td>
       </tr>`,
       )
       .join('');
-  } catch (err) {
-    summary.textContent = 'Error consultando UniConnect API';
-    tbody.innerHTML = `<tr><td colspan="9" class="muted">Error de conexión con ${UNICONNECT_API}</td></tr>`;
+  } catch {
+    summary.textContent = 'Error de conexión con el centralizador.';
+    tbody.innerHTML = `<tr><td colspan="9" class="muted">No se pudo consultar ${UNICONNECT_API}.</td></tr>`;
   }
 }
 
@@ -107,7 +125,7 @@ async function inspectDocument(doc) {
   const title = document.getElementById('modal-title');
   const body = document.getElementById('modal-body');
 
-  title.textContent = `Historial Consolidado — Documento ${doc}`;
+  title.textContent = `Historial académico consolidado — ${doc}`;
   body.innerHTML = '<p class="muted">Consultando universidades A, B y C...</p>';
   modal.classList.remove('hidden');
 
@@ -115,45 +133,45 @@ async function inspectDocument(doc) {
     const res = await fetch(`${UNICONNECT_API}/universities/students/${encodeURIComponent(doc)}`);
     const data = await res.json();
     body.innerHTML = `
-      <p style="margin-bottom:12px;">
-        <strong>Total encontrados:</strong> ${data.totalRecords} registro(s) ·
-        <strong>Consulta completa:</strong> ${data.complete ? 'Sí (3/3 universidades)' : `Parcial (caídas: ${data.unavailableUniversities.join(', ')})`}
+      <p class="small-desc">
+        <strong>${data.totalRecords}</strong> registro(s) encontrado(s) ·
+        Cobertura: <strong>${data.complete ? 'Completa (3/3 universidades)' : `Parcial (sin respuesta: ${data.unavailableUniversities.join(', ')})`}</strong>
       </p>
-      <div class="table-wrap">
+      <div class="table-wrap" style="border:1px solid var(--border);border-radius:6px;">
         <table>
           <thead>
-            <tr><th>Universidad</th><th>Matrícula</th><th>Nombre</th><th>Carrera</th><th>Promedio</th><th>Estado</th></tr>
+            <tr><th>Fuente</th><th>Matrícula</th><th>Estudiante</th><th>Carrera</th><th class="num">Promedio</th><th>Estado</th></tr>
           </thead>
           <tbody>
             ${data.records
               .map(
                 (r) => `
               <tr>
-                <td>${uniBadge(r.universityId)}</td>
-                <td><code>${r.enrollmentId}</code></td>
+                <td><span class="src-tag">${r.universityId}</span></td>
+                <td class="mono">${r.enrollmentId}</td>
                 <td>${r.fullName}</td>
                 <td>${r.program}</td>
-                <td><strong>${r.average}</strong></td>
-                <td>${statusBadge(r.status)}</td>
+                <td class="num"><strong>${r.average}</strong></td>
+                <td>${statusPill(r.status)}</td>
               </tr>`,
               )
               .join('')}
           </tbody>
         </table>
       </div>
-      <div style="margin-top:14px;text-align:right;">
-        <button class="btn primary" onclick="sendToBenefits('${doc}')">Evaluar Beca en Etapa 2 →</button>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn btn-primary" onclick="sendToBenefits('${doc}')">Evaluar beneficio para este documento</button>
       </div>
     `;
   } catch {
-    body.innerHTML = '<p class="muted">Error al consultar detalle.</p>';
+    body.innerHTML = '<p class="muted">Error al consultar el historial.</p>';
   }
 }
 
 function sendToBenefits(doc) {
   document.getElementById('modal-backdrop').classList.add('hidden');
   document.getElementById('b-doc').value = doc;
-  document.querySelector('[data-tab="etapa2"]').click();
+  document.querySelector('.nav-item[data-tab="etapa2"]').click();
 }
 
 window.inspectDocument = inspectDocument;
@@ -177,7 +195,7 @@ document.getElementById('btn-clear-filters').addEventListener('click', () => {
 document.getElementById('f-search').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') loadStudents();
 });
-document.querySelectorAll('.chip[data-doc]').forEach((c) => {
+document.querySelectorAll('.text-link[data-doc]').forEach((c) => {
   c.addEventListener('click', () => inspectDocument(c.dataset.doc));
 });
 
@@ -191,10 +209,10 @@ async function loadBenefitsCatalog() {
     grid.innerHTML = catalog
       .map(
         (c) => `
-      <div class="catalog-card">
-        <h4>${c.name} (<code>${c.code}</code>)</h4>
-        <p>${c.description}</p>
-        <p class="req">📌 ${c.requirements}</p>
+      <div class="strategy-card">
+        <div class="strategy-code">${c.code}</div>
+        <h3>${c.name}</h3>
+        <p>${c.requirements}</p>
       </div>`,
       )
       .join('');
@@ -202,13 +220,15 @@ async function loadBenefitsCatalog() {
       .map((c) => `<option value="${c.code}">${c.name} (${c.code})</option>`)
       .join('');
   } catch {
-    grid.innerHTML = `<div class="alert warn">No se pudo conectar con Benefits API (${BENEFITS_API}).</div>`;
+    grid.innerHTML = `<div class="notice notice-warn" style="grid-column:1/-1;">No se pudo conectar con Benefits API (${BENEFITS_API}).</div>`;
   }
 }
 
 async function loadApplicationsAndEvents() {
   const tbody = document.getElementById('applications-tbody');
   const feed = document.getElementById('observer-feed');
+  const countEl = document.getElementById('apps-count');
+
   try {
     const [appsRes, evRes] = await Promise.all([
       fetch(`${BENEFITS_API}/benefits/applications`),
@@ -217,41 +237,43 @@ async function loadApplicationsAndEvents() {
     const apps = await appsRes.json();
     const events = await evRes.json();
 
+    countEl.textContent = `${apps.length} registro(s)`;
+
     if (!apps.length) {
-      tbody.innerHTML = `<tr><td colspan="8" class="muted">Aún no hay solicitudes registradas. Evalúa una arriba.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="muted">Aún no existen solicitudes registradas.</td></tr>`;
     } else {
       tbody.innerHTML = apps
         .map(
           (a) => `
         <tr>
-          <td><code>${a.id}</code></td>
+          <td class="mono">${a.id}</td>
           <td><strong>${a.document}</strong></td>
-          <td>${a.studentName} (${uniBadge(a.universityId)})</td>
+          <td>${a.studentName} <span class="src-tag">${a.universityId}</span></td>
           <td>${a.benefitName}</td>
-          <td>${a.studentAverage}</td>
-          <td>${a.eligible ? '<span class="badge ok">APROBADO</span>' : '<span class="badge bad">NO ELEGIBLE</span>'}</td>
-          <td><strong>${a.discountPercent}%</strong> (-Bs. ${a.discountAmount})</td>
-          <td><strong>Bs. ${a.finalTuition}</strong></td>
+          <td class="num">${a.studentAverage}</td>
+          <td>${a.eligible ? '<span class="state-pill state-ok">Aprobado</span>' : '<span class="state-pill state-bad">Rechazado</span>'}</td>
+          <td class="num"><strong>${a.discountPercent}%</strong> (-Bs. ${a.discountAmount})</td>
+          <td class="num"><strong>Bs. ${a.finalTuition}</strong></td>
         </tr>`,
         )
         .join('');
     }
 
     if (!events.length) {
-      feed.innerHTML = `<p class="muted">Sin eventos registrados todavía.</p>`;
+      feed.innerHTML = `<p class="muted">Sin eventos registrados en esta sesión.</p>`;
     } else {
       feed.innerHTML = events
         .map(
           (ev) => `
-        <div class="obs-item ${ev.observer.includes('Audit') ? 'audit' : 'notif'}">
-          <div class="obs-meta">${ev.observer} · ${new Date(ev.timestamp).toLocaleTimeString()} · ${ev.applicationId}</div>
+        <div class="event-row ${ev.observer.includes('Notification') ? 'notif' : ''}">
+          <div class="event-meta">${ev.observer} · ${new Date(ev.timestamp).toLocaleTimeString()} · ${ev.applicationId}</div>
           <div>${ev.message}</div>
         </div>`,
         )
         .join('');
     }
   } catch {
-    tbody.innerHTML = `<tr><td colspan="8" class="muted">Error cargando historial desde ${BENEFITS_API}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="muted">Error consultando historial en ${BENEFITS_API}.</td></tr>`;
   }
 }
 
@@ -261,7 +283,7 @@ document.getElementById('btn-eval-benefit').addEventListener('click', async () =
   const baseTuition = Number(document.getElementById('b-tuition').value);
   const box = document.getElementById('benefit-result');
   box.classList.remove('hidden');
-  box.innerHTML = '<p class="muted">Consultando UniConnect y ejecutando Strategy + Observers...</p>';
+  box.innerHTML = '<p class="muted">Consultando UniConnect y ejecutando evaluación...</p>';
 
   try {
     const res = await fetch(`${BENEFITS_API}/benefits/evaluate`, {
@@ -271,22 +293,22 @@ document.getElementById('btn-eval-benefit').addEventListener('click', async () =
     });
     const data = await res.json();
     if (!res.ok) {
-      box.innerHTML = `<span class="badge bad">ERROR ${res.status}</span> <p style="margin-top:6px;">${data.message || 'Error en evaluación'}</p>`;
+      box.innerHTML = `<span class="state-pill state-bad">Error ${res.status}</span> <p style="margin-top:6px;">${data.message || 'Error en evaluación'}</p>`;
       return;
     }
     const app = data.application;
     box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <strong>${app.studentName} (${app.document})</strong>
-        ${app.eligible ? '<span class="badge ok">ELEGIBLE · APROBADO</span>' : '<span class="badge bad">NO ELEGIBLE</span>'}
+        ${app.eligible ? '<span class="state-pill state-ok">Aprobado</span>' : '<span class="state-pill state-bad">No elegible</span>'}
       </div>
-      <p><strong>Perfil consolidado:</strong> ${app.universityId} · ${app.program} · Promedio ${app.studentAverage} · Estado ${app.studentStatus} (${data.academicProfile.enrollmentsCount} matrícula/s encontradas)</p>
-      <p style="margin-top:6px;"><strong>Resultado Strategy (${app.benefitCode}):</strong> ${app.reason}</p>
-      <p style="margin-top:6px;">Base: <strong>Bs. ${app.baseTuition}</strong> · Descuento: <strong>${app.discountPercent}% (Bs. ${app.discountAmount})</strong> · Total a pagar: <strong>Bs. ${app.finalTuition}</strong></p>
+      <div class="small-desc" style="margin-bottom:6px;">${app.universityId} · ${app.program} · Promedio ${app.studentAverage} · Estado ${app.studentStatus}</div>
+      <div>${app.reason}</div>
+      <div style="margin-top:6px;">Base: <strong>Bs. ${app.baseTuition}</strong> · Descuento: <strong>${app.discountPercent}% (Bs. ${app.discountAmount})</strong> · Final: <strong>Bs. ${app.finalTuition}</strong></div>
     `;
     loadApplicationsAndEvents();
   } catch {
-    box.innerHTML = '<span class="badge bad">Error de conexión con Benefits API</span>';
+    box.innerHTML = '<span class="state-pill state-bad">Error de conexión con Benefits API</span>';
   }
 });
 
@@ -295,7 +317,7 @@ document.getElementById('btn-sim-all').addEventListener('click', async () => {
   const baseTuition = Number(document.getElementById('b-tuition').value);
   const box = document.getElementById('benefit-result');
   box.classList.remove('hidden');
-  box.innerHTML = '<p class="muted">Simulando las 4 estrategias...</p>';
+  box.innerHTML = '<p class="muted">Simulando estrategias disponibles...</p>';
 
   try {
     const res = await fetch(
@@ -303,24 +325,28 @@ document.getElementById('btn-sim-all').addEventListener('click', async () => {
     );
     const data = await res.json();
     if (!res.ok) {
-      box.innerHTML = `<span class="badge bad">ERROR ${res.status}</span> <p style="margin-top:6px;">${data.message}</p>`;
+      box.innerHTML = `<span class="state-pill state-bad">Error ${res.status}</span> <p style="margin-top:6px;">${data.message}</p>`;
       return;
     }
     box.innerHTML = `
-      <p style="margin-bottom:8px;"><strong>Simulación completa para ${data.academicProfile.fullName}</strong> (Promedio ${data.academicProfile.bestAverage} · ${data.academicProfile.status}):</p>
+      <div><strong>${data.academicProfile.fullName}</strong> (${data.academicProfile.document}) · Promedio ${data.academicProfile.bestAverage} · ${data.academicProfile.status}</div>
       ${data.simulations
         .map(
           (s) => `
-        <div style="padding:7px 0;border-top:1px solid #334155;">
-          ${s.eligible ? '<span class="badge ok">✓ ' + s.discountPercent + '%</span>' : '<span class="badge bad">✕ 0%</span>'}
-          <strong>${s.name}</strong> — Final: Bs. ${s.finalTuition} <br/>
-          <span class="muted" style="font-size:0.8rem;">${s.reason}</span>
+        <div class="sim-row">
+          <div>
+            <strong>${s.name}</strong>
+            <div class="muted" style="font-size:12px;">${s.reason}</div>
+          </div>
+          <div class="num" style="white-space:nowrap;">
+            ${s.eligible ? `<span class="state-pill state-ok">${s.discountPercent}% · Bs. ${s.finalTuition}</span>` : '<span class="state-pill state-bad">No aplica</span>'}
+          </div>
         </div>`,
         )
         .join('')}
     `;
   } catch {
-    box.innerHTML = '<span class="badge bad">Error de conexión con Benefits API</span>';
+    box.innerHTML = '<span class="state-pill state-bad">Error de conexión con Benefits API</span>';
   }
 });
 
@@ -334,7 +360,7 @@ document.getElementById('btn-refresh-e2').addEventListener('click', () => {
   loadApplicationsAndEvents();
 });
 
-// Initial load
+// Carga inicial + soporte opcional por parámetros de URL
 async function init() {
   await Promise.all([
     loadHealth(),
@@ -346,7 +372,7 @@ async function init() {
   const urlParams = new URLSearchParams(window.location.search);
   const tab = urlParams.get('tab');
   if (tab) {
-    const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+    const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
     if (btn) btn.click();
   }
   const inspectDoc = urlParams.get('inspect');
