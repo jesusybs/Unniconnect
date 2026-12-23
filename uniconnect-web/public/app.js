@@ -11,6 +11,21 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
   });
 });
 
+const UNI_LOGOS = {
+  UAGRM: 'logos/uagrm.svg',
+  UCB: 'logos/ucb.svg',
+  UPDS: 'logos/upds.png',
+};
+
+function uniLogo(id, cls = 'uni-logo') {
+  const src = UNI_LOGOS[id];
+  return src ? `<img class="${cls}" src="${src}" alt="Logo ${id}" />` : '';
+}
+
+function uniCell(id) {
+  return `<span class="uni-badge">${uniLogo(id, 'uni-logo')}<span>${id}</span></span>`;
+}
+
 function statusPill(st) {
   if (st === 'ACTIVE') return '<span class="state-pill state-ok">Activo</span>';
   if (st === 'GRADUATED') return '<span class="state-pill state-warn">Graduado</span>';
@@ -38,7 +53,7 @@ async function loadHealth() {
           (s) => `
         <div class="kpi-cell">
           <div class="kpi-label">
-            <span>${s.universityId}</span>
+            <span class="kpi-title-wrap">${uniLogo(s.universityId, 'uni-logo-lg')}<span>${s.universityId}</span></span>
             <span><span class="dot ${s.status === 'UP' ? 'dot-up' : 'dot-down'}"></span> ${s.status}</span>
           </div>
           <div class="kpi-value">${s.recordCount}</div>
@@ -52,7 +67,7 @@ async function loadHealth() {
       .map(
         (s) => `
       <div class="node-row">
-        <span class="node-left"><span class="dot ${s.status === 'UP' ? 'dot-up' : 'dot-down'}"></span>${s.universityId}</span>
+        <span class="node-left">${uniLogo(s.universityId, 'uni-logo-sm')}<span>${s.universityId}</span></span>
         <span class="muted">${s.status === 'UP' ? `${s.latencyMs} ms` : 'OFF'}</span>
       </div>`,
       )
@@ -100,7 +115,7 @@ async function loadStudents() {
       .map(
         (r) => `
       <tr>
-        <td><span class="src-tag">${r.universityId}</span></td>
+        <td>${uniCell(r.universityId)}</td>
         <td class="mono">${r.enrollmentId}</td>
         <td><strong>${r.document}</strong></td>
         <td>${r.fullName}</td>
@@ -147,7 +162,7 @@ async function inspectDocument(doc) {
               .map(
                 (r) => `
               <tr>
-                <td><span class="src-tag">${r.universityId}</span></td>
+                <td>${uniCell(r.universityId)}</td>
                 <td class="mono">${r.enrollmentId}</td>
                 <td>${r.fullName}</td>
                 <td>${r.program}</td>
@@ -248,7 +263,7 @@ async function loadApplicationsAndEvents() {
         <tr>
           <td class="mono">${a.id}</td>
           <td><strong>${a.document}</strong></td>
-          <td>${a.studentName} <span class="src-tag">${a.universityId}</span></td>
+          <td>${a.studentName} <span class="src-tag">${uniLogo(a.universityId, 'uni-logo-sm')}${a.universityId}</span></td>
           <td>${a.benefitName}</td>
           <td class="num">${a.studentAverage}</td>
           <td>${a.eligible ? '<span class="state-pill state-ok">Aprobado</span>' : '<span class="state-pill state-bad">Rechazado</span>'}</td>
